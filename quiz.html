@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz Genz 5 Câu Hỏi Về Quyên</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* --- CSS Giữ nguyên từ phiên bản trước (Genz Vibe, 2 ô ngang) --- */
+body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #f5f0ff 0%, #e0f7fa 100%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh; 
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.quiz-box {
+    background: white;
+    padding: 30px;
+    border-radius: 24px;
+    width: 90%; 
+    max-width: 450px; 
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    margin: auto;
+    border: 1px solid #ddd;
+}
+
+h2 {
+    color: #333;
+    font-size: 1.4em; 
+    margin-bottom: 30px; 
+}
+
+.options-row {
+    display: flex;
+    justify-content: center;
+    gap: 10px; 
+    margin-bottom: 20px;
+}
+
+.option {
+    flex: 1; 
+    padding: 12px 10px; 
+    background: #f0f0f5; 
+    border-radius: 12px; 
+    cursor: pointer;
+    transition: all 0.3s ease-in-out;
+    user-select: none;
+    font-weight: 700;
+    font-size: 0.9em; 
+    color: #444;
+    text-align: center;
+    min-width: 0; 
+}
+
+.option:hover {
+    background: #e5e5f0;
+    transform: translateY(-2px);
+}
+
+.correct {
+    background: linear-gradient(45deg, #00b09b, #96c93d) !important;
+    color: white;
+    box-shadow: 0 4px 15px rgba(0, 176, 155, 0.5);
+    transform: scale(1.02); 
+}
+
+.move-away {
+    position: absolute; 
+    opacity: 0; 
+    transform: translateX(-150px) translateY(50px) rotate(-10deg);
+    transition: all 0.7s cubic-bezier(0.55, 0.085, 0.68, 0.53);
+    pointer-events: none; 
+}
+
+.question-container {
+    display: none; 
+    padding: 10px 0;
+    animation: fadeIn 0.8s;
+}
+
+.question-container.active {
+    display: block; 
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+#result {
+    display: none; 
+    margin-top: 30px;
+    font-weight: 700;
+    font-size: 1.5em;
+    color: #00b09b;
+    animation: fadeIn 1s;
+}
+</style>
+</head>
+<body>
+<div class="quiz-box">
+    
+    <div class="question-container active" data-q="1">
+        <h2>Lên trường Quyên sẽ muốn gặp ai nhất? 🏫</h2>
+        <div class="options-row">
+            <div class="option" data-is-correct="true" onclick="handleAnswer(this, 1)">Gặp Anh Quốc</div>
+            <div class="option" data-is-correct="false" onclick="handleAnswer(this, 1)">Gặp mặt thầy cô</div>
+        </div>
+    </div>
+
+    <div class="question-container" data-q="2">
+        <h2>Khi đang học Quyên thường xuyên suy nghĩ đến ai? 🤔</h2>
+        <div class="options-row">
+            <div class="option" data-is-correct="true" onclick="handleAnswer(this, 2)">Anh Quốc</div>
+            <div class="option" data-is-correct="false" onclick="handleAnswer(this, 2)">Bài vở</div>
+        </div>
+    </div>
+    
+    <div class="question-container" data-q="3">
+        <h2>Khi ra về Quyên nhớ đến ai đầu tiên? 💭</h2>
+        <div class="options-row">
+            <div class="option" data-is-correct="true" onclick="handleAnswer(this, 3)">Anh Quốc</div>
+            <div class="option" data-is-correct="false" onclick="handleAnswer(this, 3)">Bạn bè</div>
+        </div>
+    </div>
+    
+    <div class="question-container" data-q="4">
+        <h2>Khi về Quyên có nuối tiếc điều gì không? 😔</h2>
+        <div class="options-row">
+            <div class="option" data-is-correct="true" onclick="handleAnswer(this, 4)">Muốn nói chuyện với Anh Quốc</div>
+            <div class="option" data-is-correct="false" onclick="handleAnswer(this, 4)">Nhớ về người ấy</div>
+        </div>
+    </div>
+    
+    <div class="question-container" data-q="5">
+        <h2>Khi nhìn lên bầu trời Quyên nhớ đến ai? ⭐</h2>
+        <div class="options-row">
+            <div class="option" data-is-correct="true" onclick="handleAnswer(this, 5)">Anh Quốc</div>
+            <div class="option" data-is-correct="false" onclick="handleAnswer(this, 5)">Một vì sao tinh tú J97</div>
+        </div>
+    </div>
+    
+    <div id="result">
+        ANH QUỐC ĐÃ BIẾT SỰ THẬT! CẢM ƠN Quyên! ❤️
+    </div>
+
+<script>
+    const totalQuestions = 5;
+    let isQuizCompleted = false; 
+
+    function handleBeforeUnload(e) {
+        if (!isQuizCompleted) {
+            e.preventDefault(); 
+            e.returnValue = 'Bạn có chắc chắn muốn thoát? Bài Quiz sẽ bị hủy nếu bạn rời đi.';
+            return 'Bạn có chắc chắn muốn thoát? Bài Quiz sẽ bị hủy nếu bạn rời đi.';
+        }
+    }
+
+    // Đăng ký sự kiện CẢNH BÁO THOÁT ngay khi trang tải xong
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
+
+    function handleAnswer(element, questionNumber) {
+        const container = element.closest('.question-container');
+        const isCorrect = element.getAttribute('data-is-correct') === 'true';
+        const allOptions = container.querySelectorAll('.option');
+        
+        allOptions.forEach(opt => opt.style.pointerEvents = 'none');
+
+        if (isCorrect) {
+            element.classList.add("correct");
+            setTimeout(() => {
+                nextQuestion(questionNumber);
+            }, 1000);
+
+        } else {
+            element.classList.add("move-away"); 
+            const correctOption = container.querySelector('[data-is-correct="true"]');
+            
+            if (correctOption) {
+                correctOption.classList.add('correct');
+                correctOption.style.pointerEvents = 'auto';
+                correctOption.onclick = () => {
+                    nextQuestion(questionNumber);
+                };
+            }
+        }
+    }
+
+    function nextQuestion(currentQ) {
+        const currentContainer = document.querySelector(`.question-container[data-q="${currentQ}"]`);
+        if (currentContainer) {
+            currentContainer.style.opacity = 0; 
+            setTimeout(() => {
+                currentContainer.classList.remove('active');
+            }, 300);
+        }
+
+        const nextQ = currentQ + 1;
+
+        if (nextQ <= totalQuestions) {
+            const nextContainer = document.querySelector(`.question-container[data-q="${nextQ}"]`);
+            if (nextContainer) {
+                nextContainer.classList.add('active');
+            }
+        } else {
+            // 4. Hoàn thành Quiz
+            document.getElementById('result').style.display = 'block';
+            
+            // BỎ KHÓA TRANG KHI HOÀN THÀNH
+            isQuizCompleted = true; 
+            window.removeEventListener('beforeunload', handleBeforeUnload); 
+        }
+    }
+</script>
+</div>
+</body>
+</html>
